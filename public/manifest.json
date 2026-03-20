@@ -1,0 +1,10 @@
+{
+  "name": "LSVV Trainingsplanner",
+  "short_name": "LSVV Training",
+  "description": "Voetbaltraining planner voor LSVV Langedijk",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#2e7d32",
+  "icons": []
+}

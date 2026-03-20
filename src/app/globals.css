@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+
+.btn {
+  @apply inline-flex items-center justify-center gap-1.5 border-none rounded-xl font-semibold cursor-pointer transition-all duration-200;
+  min-height: 44px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { @apply bg-lsvv text-white hover:bg-lsvv-dark; }
+.btn-secondary { @apply bg-lsvv-pale text-lsvv; }
+.btn-danger { @apply bg-red-50 text-red-700; }
+
+input, select, textarea {
+  @apply w-full p-3 border-2 border-gray-200 rounded-xl text-sm transition-all duration-200 bg-white;
+}
+input:focus, select:focus, textarea:focus {
+  @apply outline-none border-lsvv;
+}
