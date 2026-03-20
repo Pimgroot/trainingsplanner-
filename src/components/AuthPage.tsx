@@ -37,12 +37,12 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo & Title */}
         <div className="text-center mb-10">
           <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-            <svg viewBox="0 0 48 48" className="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg viewBox="0 0 48 48" className="w-16 h-16 text-green-600" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="24" cy="24" r="20" />
               <path d="M24 4 L28 16 L24 24 L16 18 Z" />
               <path d="M24 4 L20 16 L24 24 L32 18 Z" />
@@ -62,11 +62,11 @@ export default function AuthPage() {
           <div className="flex mb-8 bg-gray-100 rounded-2xl p-1">
             <button
               onClick={() => { setIsLogin(true); setError(''); setSuccess('') }}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isLogin ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500'}`}
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isLogin ? 'bg-green-600 text-white shadow-md' : 'text-gray-500'}`}
             >Inloggen</button>
             <button
               onClick={() => { setIsLogin(false); setError(''); setSuccess('') }}
-              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${!isLogin ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500'}`}
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${!isLogin ? 'bg-green-600 text-white shadow-md' : 'text-gray-500'}`}
             >Registreren</button>
           </div>
 

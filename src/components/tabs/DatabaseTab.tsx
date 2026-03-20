@@ -57,14 +57,14 @@ export default function DatabaseTab({ exercises, setExercises, userId }: Props) 
       <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Zoek oefening..." className="mb-4" />
       <div className="flex gap-2 overflow-x-auto pb-3 mb-4">
         {cats.map(c => (
-          <button key={c} onClick={() => setFilter(c)} className={`px-4 py-2 rounded-full text-xs font-bold border-2 whitespace-nowrap transition-all ${c === filter ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-500 border-gray-200 hover:border-blue-300'}`}>{c}</button>
+          <button key={c} onClick={() => setFilter(c)} className={`px-4 py-2 rounded-full text-xs font-bold border-2 whitespace-nowrap transition-all ${c === filter ? 'bg-green-600 text-white border-green-600' : 'bg-white text-gray-500 border-gray-200 hover:border-green-400'}`}>{c}</button>
         ))}
       </div>
       <button onClick={openAdd} className="btn btn-outline w-full mb-4">+ Nieuwe oefening</button>
 
       {filtered.map(ex => (
-        <div key={ex.id} onClick={() => setShowDetail(ex)} className="card mb-3 border-l-4 border-blue-400 cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
-          <div className="text-xs font-bold text-blue-600 uppercase">{ex.cat}</div>
+        <div key={ex.id} onClick={() => setShowDetail(ex)} className="card mb-3 border-l-4 border-green-500 cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
+          <div className="text-xs font-bold text-green-600 uppercase">{ex.cat}</div>
           <div className="font-bold text-sm text-gray-900 mt-0.5">{ex.naam}</div>
           <div className="text-xs text-gray-400 flex gap-3 mt-1">
             <span>⏱️ {ex.duur} min</span><span>👥 {ex.spelers}+</span><span>🏷️ {ex.materiaal || '—'}</span>
@@ -81,7 +81,7 @@ export default function DatabaseTab({ exercises, setExercises, userId }: Props) 
               <h2 className="font-extrabold text-lg text-gray-900">{showDetail.naam}</h2>
               <button onClick={() => setShowDetail(null)} className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500">✕</button>
             </div>
-            <span className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg">{showDetail.cat}</span>
+            <span className="text-xs font-bold text-green-600 bg-green-50 px-3 py-1 rounded-lg">{showDetail.cat}</span>
             <p className="mt-4 text-sm leading-relaxed text-gray-600">{showDetail.beschrijving}</p>
             <div className="flex gap-6 mt-4 text-sm"><span>⏱️ <strong>{showDetail.duur} min</strong></span><span>👥 <strong>{showDetail.spelers}+</strong></span></div>
             <p className="text-sm mt-3 text-gray-500"><strong>Materiaal:</strong> {showDetail.materiaal || 'Geen'}</p>

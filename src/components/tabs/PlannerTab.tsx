@@ -92,7 +92,7 @@ export default function PlannerTab({ exercises, trainings, setTrainings, userId 
               <h3 className="font-bold text-gray-900">{t.thema || 'Training'}</h3>
               <p className="text-sm text-gray-400 mt-1">{t.datum} • {t.team} • {(t.oefeningen || []).length} oef. • {totalTime(t.oefeningen || [])} min</p>
             </div>
-            <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-lg">{t.team}</span>
+            <span className="bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-lg">{t.team}</span>
           </div>
           <div className="flex gap-2 mt-3" onClick={e => e.stopPropagation()}>
             <button onClick={() => openEdit(t)} className="btn btn-outline text-xs px-3 py-1.5 min-h-0 rounded-xl">✏️ Bewerken</button>
@@ -118,9 +118,9 @@ export default function PlannerTab({ exercises, trainings, setTrainings, userId 
           const ex = exercises.find(e => e.id === o.exId)
           const start = runningTime; runningTime += o.tijd || 0
           return (
-            <div key={i} className="card mb-3 border-l-4 border-blue-500">
+            <div key={i} className="card mb-3 border-l-4 border-green-600">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">{ex?.cat}</span>
+                <span className="text-xs font-bold text-green-600 bg-green-50 px-2.5 py-1 rounded-lg">{ex?.cat}</span>
                 <span className="text-xs text-gray-400 font-mono">{start}' – {runningTime}'</span>
               </div>
               <h3 className="font-bold text-gray-900">{i + 1}. {ex?.naam || 'Onbekend'}</h3>
@@ -168,16 +168,16 @@ export default function PlannerTab({ exercises, trainings, setTrainings, userId 
       ) : (current.oefeningen || []).map((o, i) => {
         const ex = exercises.find(e => e.id === o.exId)
         return (
-          <div key={i} className="card mb-3 border-l-4 border-blue-400">
+          <div key={i} className="card mb-3 border-l-4 border-green-500">
             <div className="flex gap-3 items-start">
               <div className="flex flex-col gap-1 pt-1">
-                <button onClick={() => moveExercise(i, -1)} className="text-gray-300 hover:text-blue-600 text-base leading-none transition-colors">▲</button>
-                <button onClick={() => moveExercise(i, 1)} className="text-gray-300 hover:text-blue-600 text-base leading-none transition-colors">▼</button>
+                <button onClick={() => moveExercise(i, -1)} className="text-gray-300 hover:text-green-600 text-base leading-none transition-colors">▲</button>
+                <button onClick={() => moveExercise(i, 1)} className="text-gray-300 hover:text-green-600 text-base leading-none transition-colors">▼</button>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold text-sm text-gray-900">{ex?.naam || 'Onbekend'}</span>
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-lg font-semibold">{ex?.cat}</span>
+                  <span className="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-lg font-semibold">{ex?.cat}</span>
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="text-sm text-gray-500">⏱️</span>
@@ -192,7 +192,7 @@ export default function PlannerTab({ exercises, trainings, setTrainings, userId 
         )
       })}
 
-      <div className="bg-blue-600 text-white p-4 rounded-2xl text-center font-bold mt-4 sticky bottom-4 shadow-lg">
+      <div className="bg-green-600 text-white p-4 rounded-2xl text-center font-bold mt-4 sticky bottom-4 shadow-lg">
         Totale tijd: {totalTime(current.oefeningen || [])} min
       </div>
       <button onClick={save} className="btn btn-primary w-full text-base mt-4">💾 Opslaan</button>
@@ -208,12 +208,12 @@ export default function PlannerTab({ exercises, trainings, setTrainings, userId 
             <input type="text" value={pickerSearch} onChange={e => setPickerSearch(e.target.value)} placeholder="🔍 Zoek oefening..." className="mb-4" />
             <div className="flex gap-2 overflow-x-auto pb-3 mb-4">
               {cats.map(c => (
-                <button key={c} onClick={() => setPickerFilter(c)} className={`px-4 py-2 rounded-full text-xs font-bold border-2 whitespace-nowrap transition-all ${c === pickerFilter ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-500 border-gray-200 hover:border-blue-300'}`}>{c}</button>
+                <button key={c} onClick={() => setPickerFilter(c)} className={`px-4 py-2 rounded-full text-xs font-bold border-2 whitespace-nowrap transition-all ${c === pickerFilter ? 'bg-green-600 text-white border-green-600' : 'bg-white text-gray-500 border-gray-200 hover:border-green-400'}`}>{c}</button>
               ))}
             </div>
             {filteredPicker.map(ex => (
-              <div key={ex.id} onClick={() => addExercise(ex)} className="card mb-2 border-l-4 border-blue-400 cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
-                <div className="text-xs font-bold text-blue-600 uppercase">{ex.cat}</div>
+              <div key={ex.id} onClick={() => addExercise(ex)} className="card mb-2 border-l-4 border-green-500 cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98]">
+                <div className="text-xs font-bold text-green-600 uppercase">{ex.cat}</div>
                 <div className="font-bold text-sm text-gray-900 mt-0.5">{ex.naam}</div>
                 <div className="text-xs text-gray-400 flex gap-3 mt-1"><span>⏱️ {ex.duur} min</span><span>👥 {ex.spelers}+</span></div>
               </div>

@@ -50,7 +50,7 @@ export default function SeasonTab({ trainings, seasonBlocks, setSeasonBlocks, us
           <p className="font-medium">Nog geen thema-blokken</p>
         </div>
       ) : seasonBlocks.map(b => (
-        <div key={b.id} className="card mb-3 border-l-4 border-blue-400">
+        <div key={b.id} className="card mb-3 border-l-4 border-green-500">
           <div className="flex justify-between items-start">
             <div>
               <h3 className="font-bold text-gray-900">🎯 {b.theme}</h3>
@@ -80,12 +80,12 @@ export default function SeasonTab({ trainings, seasonBlocks, setSeasonBlocks, us
           const weekBlocks = seasonBlocks.filter(b => w >= b.start_week && w <= b.end_week)
           return (
             <div key={w} className="flex items-stretch gap-3 py-2.5 border-b border-gray-100 last:border-0">
-              <div className="min-w-[48px] font-bold text-sm text-blue-600 flex items-center justify-center">W{w}</div>
+              <div className="min-w-[48px] font-bold text-sm text-green-600 flex items-center justify-center">W{w}</div>
               <div className="flex-1 min-w-0">
                 {weekBlocks.length > 0 && <div className="text-xs text-gray-500 mb-1">{weekBlocks.map(b => `🎯 ${b.theme} (${b.team})`).join(', ')}</div>}
                 <div className="flex flex-wrap gap-1">
                   {trainings.filter(t => { if (!t.datum) return false; const d = new Date(t.datum); const onejan = new Date(d.getFullYear(), 0, 1); return Math.ceil(((d.getTime() - onejan.getTime()) / 86400000 + onejan.getDay() + 1) / 7) === w }).map(t => (
-                    <span key={t.id} className="text-[0.7rem] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-lg font-medium">{t.thema || 'Training'}</span>
+                    <span key={t.id} className="text-[0.7rem] bg-green-50 text-green-700 px-2 py-0.5 rounded-lg font-medium">{t.thema || 'Training'}</span>
                   ))}
                 </div>
               </div>
