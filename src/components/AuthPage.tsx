@@ -17,15 +17,13 @@ export default function AuthPage() {
     setError('')
     setSuccess('')
     setLoading(true)
-
     try {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else {
         const { error } = await supabase.auth.signUp({
-          email,
-          password,
+          email, password,
           options: { data: { display_name: name, club } }
         })
         if (error) throw error
@@ -39,56 +37,71 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-lsvv rounded-full flex items-center justify-center text-4xl mx-auto mb-4">⚽</div>
-          <h1 className="text-2xl font-bold text-lsvv-dark">LSVV Trainingsplanner</h1>
-          <p className="text-gray-500 text-sm mt-1">Plan je trainingen, volg het seizoen</p>
+        {/* Logo & Title */}
+        <div className="text-center mb-10">
+          <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+            <svg viewBox="0 0 48 48" className="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="24" cy="24" r="20" />
+              <path d="M24 4 L28 16 L24 24 L16 18 Z" />
+              <path d="M24 4 L20 16 L24 24 L32 18 Z" />
+              <path d="M44 24 L32 18 L24 24 L28 36 Z" />
+              <path d="M4 24 L16 18 L24 24 L20 36 Z" />
+              <path d="M14 42 L20 36 L24 24 L16 18 Z" />
+              <path d="M34 42 L28 36 L24 24 L32 18 Z" />
+            </svg>
+          </div>
+          <h1 className="text-3xl font-extrabold text-gray-900">Trainingsplanner</h1>
+          <p className="text-gray-500 mt-2">Plan en beheer je voetbaltrainingen</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg p-6">
-          <div className="flex mb-6 bg-gray-100 rounded-xl p-1">
+        {/* Card */}
+        <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8">
+          {/* Toggle */}
+          <div className="flex mb-8 bg-gray-100 rounded-2xl p-1">
             <button
               onClick={() => { setIsLogin(true); setError(''); setSuccess('') }}
-              className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all ${isLogin ? 'bg-lsvv text-white shadow' : 'text-gray-500'}`}
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isLogin ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500'}`}
             >Inloggen</button>
             <button
               onClick={() => { setIsLogin(false); setError(''); setSuccess('') }}
-              className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all ${!isLogin ? 'bg-lsvv text-white shadow' : 'text-gray-500'}`}
+              className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${!isLogin ? 'bg-blue-600 text-white shadow-md' : 'text-gray-500'}`}
             >Registreren</button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {!isLogin && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 mb-1">Naam</label>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Naam</label>
                   <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Jouw naam" required />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 mb-1">Club</label>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Club</label>
                   <input type="text" value={club} onChange={e => setClub(e.target.value)} placeholder="bijv. LSVV" />
                 </div>
               </>
             )}
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1">Email</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@voorbeeld.nl" required />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1">Wachtwoord</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Wachtwoord</label>
               <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 6 tekens" required minLength={6} />
             </div>
 
-            {error && <div className="bg-red-50 text-red-700 p-3 rounded-xl text-sm">{error}</div>}
-            {success && <div className="bg-green-50 text-green-700 p-3 rounded-xl text-sm">{success}</div>}
+            {error && <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-sm">{error}</div>}
+            {success && <div className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-2xl text-sm">{success}</div>}
 
-            <button type="submit" disabled={loading} className="btn btn-primary w-full py-3 text-base rounded-xl">
-              {loading ? '⏳ Even wachten...' : isLogin ? '🔑 Inloggen' : '✅ Account aanmaken'}
+            <button type="submit" disabled={loading} className="btn btn-primary w-full text-base py-4 rounded-2xl">
+              {loading ? 'Even wachten...' : isLogin ? 'Inloggen' : 'Account aanmaken'}
             </button>
           </form>
         </div>
+
+        <p className="text-center text-gray-400 text-xs mt-6">Gratis te gebruiken • Geen creditcard vereist</p>
       </div>
     </div>
   )

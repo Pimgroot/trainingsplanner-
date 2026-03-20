@@ -3,125 +3,88 @@ import { supabase } from '@/lib/supabase'
 import type { Exercise, Training, SeasonBlock } from '@/lib/types'
 
 interface Props {
-  exercises: Exercise[]
-  trainings: Training[]
-  seasonBlocks: SeasonBlock[]
-  setExercises: (e: Exercise[]) => void
-  setTrainings: (t: Training[]) => void
-  setSeasonBlocks: (b: SeasonBlock[]) => void
+  exercises: Exercise[]; trainings: Training[]; seasonBlocks: SeasonBlock[]
+  setExercises: (e: Exercise[]) => void; setTrainings: (t: Training[]) => void; setSeasonBlocks: (b: SeasonBlock[]) => void
   userId: string
 }
 
 export default function ExportTab({ exercises, trainings, seasonBlocks, setExercises, setTrainings, setSeasonBlocks, userId }: Props) {
-
   const exportJSON = () => {
-    const data = { exercises, trainings, seasonBlocks, exportDate: new Date().toISOString(), version: '2.0' }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.download = `lsvv-trainingen-${new Date().toISOString().split('T')[0]}.json`
-    a.href = URL.createObjectURL(blob)
-    a.click()
+    const blob = new Blob([JSON.stringify({ exercises, trainings, seasonBlocks, exportDate: new Date().toISOString(), version: '2.0' }, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a'); a.download = `trainingsplanner-${new Date().toISOString().split('T')[0]}.json`; a.href = URL.createObjectURL(blob); a.click()
   }
 
   const importJSON = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const file = e.target.files?.[0]; if (!file) return
     try {
-      const text = await file.text()
-      const data = JSON.parse(text)
-      if (data.exercises?.length) {
-        const exs = data.exercises.map((ex: any) => ({ ...ex, user_id: userId, id: undefined }))
-        const { data: imported } = await supabase.from('exercises').insert(exs).select()
-        if (imported) setExercises([...exercises, ...imported])
-      }
-      if (data.trainings?.length) {
-        const trs = data.trainings.map((t: any) => ({ ...t, user_id: userId, id: undefined }))
-        const { data: imported } = await supabase.from('trainings').insert(trs).select()
-        if (imported) setTrainings([...trainings, ...imported])
-      }
-      if (data.seasonBlocks?.length) {
-        const sbs = data.seasonBlocks.map((b: any) => ({ ...b, user_id: userId, id: undefined }))
-        const { data: imported } = await supabase.from('season_blocks').insert(sbs).select()
-        if (imported) setSeasonBlocks([...seasonBlocks, ...imported])
-      }
+      const data = JSON.parse(await file.text())
+      if (data.exercises?.length) { const { data: imp } = await supabase.from('exercises').insert(data.exercises.map((ex: any) => ({ ...ex, user_id: userId, id: undefined }))).select(); if (imp) setExercises([...exercises, ...imp]) }
+      if (data.trainings?.length) { const { data: imp } = await supabase.from('trainings').insert(data.trainings.map((t: any) => ({ ...t, user_id: userId, id: undefined }))).select(); if (imp) setTrainings([...trainings, ...imp]) }
+      if (data.seasonBlocks?.length) { const { data: imp } = await supabase.from('season_blocks').insert(data.seasonBlocks.map((b: any) => ({ ...b, user_id: userId, id: undefined }))).select(); if (imp) setSeasonBlocks([...seasonBlocks, ...imp]) }
       alert('Data geïmporteerd!')
-    } catch {
-      alert('Ongeldig JSON bestand')
-    }
+    } catch { alert('Ongeldig bestand') }
     e.target.value = ''
   }
 
-  const exportTrainingPDF = (t: Training) => {
+  const printTraining = (t: Training) => {
     const totalMin = (t.oefeningen || []).reduce((s, o) => s + (o.tijd || 0), 0)
-    let runningTime = 0
+    let rt = 0
     const rows = (t.oefeningen || []).map((o, i) => {
-      const ex = exercises.find(e => e.id === o.exId)
-      const start = runningTime
-      runningTime += o.tijd || 0
-      return `<tr>
-        <td style="padding:8px;border-bottom:1px solid #ddd;font-weight:700">${i + 1}</td>
-        <td style="padding:8px;border-bottom:1px solid #ddd">${start}'-${runningTime}'</td>
-        <td style="padding:8px;border-bottom:1px solid #ddd"><b>${ex?.naam || '?'}</b><br><span style="font-size:12px;color:#666">${ex?.beschrijving || ''}</span>${o.notities ? '<br><span style="color:#e65100;font-size:12px">📝 ' + o.notities + '</span>' : ''}</td>
-        <td style="padding:8px;border-bottom:1px solid #ddd">${ex?.cat || ''}</td>
-        <td style="padding:8px;border-bottom:1px solid #ddd">${o.tijd} min</td>
-        <td style="padding:8px;border-bottom:1px solid #ddd;font-size:12px">${ex?.materiaal || ''}</td>
-      </tr>`
+      const ex = exercises.find(e => e.id === o.exId); const start = rt; rt += o.tijd || 0
+      return `<tr><td style="padding:10px;border-bottom:1px solid #eee;font-weight:700;color:#2563eb">${i+1}</td><td style="padding:10px;border-bottom:1px solid #eee;font-family:monospace">${start}'-${rt}'</td><td style="padding:10px;border-bottom:1px solid #eee"><b>${ex?.naam||'?'}</b><br><span style="font-size:13px;color:#666">${ex?.beschrijving||''}</span>${o.notities?'<br><span style="color:#d97706;font-size:13px">📝 '+o.notities+'</span>':''}</td><td style="padding:10px;border-bottom:1px solid #eee">${o.tijd} min</td></tr>`
     }).join('')
-
     const w = window.open('', '_blank')!
-    w.document.write(`<html><head><title>Training ${t.thema || ''}</title><style>body{font-family:system-ui;padding:20px}table{width:100%;border-collapse:collapse}th{background:#2e7d32;color:#fff;padding:8px;text-align:left}@media print{body{padding:0}}</style></head><body>
-      <h1 style="color:#2e7d32">⚽ ${t.thema || 'Training'}</h1>
-      <p>${t.datum} • ${t.team} • ${(t.oefeningen || []).length} oefeningen • ${totalMin} minuten</p>
-      <table><thead><tr><th>#</th><th>Tijd</th><th>Oefening</th><th>Categorie</th><th>Duur</th><th>Materiaal</th></tr></thead><tbody>${rows}</tbody></table>
-      <p style="margin-top:20px;color:#999;font-size:12px">LSVV Trainingsplanner</p></body></html>`)
-    w.document.close()
-    setTimeout(() => w.print(), 500)
+    w.document.write(`<html><head><title>${t.thema}</title><style>body{font-family:system-ui;padding:30px;max-width:800px;margin:0 auto}table{width:100%;border-collapse:collapse}th{background:#2563eb;color:#fff;padding:10px;text-align:left;font-size:14px}@media print{body{padding:10px}}</style></head><body><h1 style="color:#2563eb;font-size:24px">⚽ ${t.thema||'Training'}</h1><p style="color:#888;margin-bottom:20px">${t.datum} • ${t.team} • ${(t.oefeningen||[]).length} oefeningen • ${totalMin} minuten</p><table><thead><tr><th>#</th><th>Tijd</th><th>Oefening</th><th>Duur</th></tr></thead><tbody>${rows}</tbody></table><div style="background:#2563eb;color:#fff;padding:12px;border-radius:12px;text-align:center;margin-top:20px;font-weight:700">Totaal: ${totalMin} minuten</div><p style="color:#ccc;text-align:center;margin-top:20px;font-size:12px">Trainingsplanner</p></body></html>`)
+    w.document.close(); setTimeout(() => w.print(), 500)
   }
 
   const resetData = async () => {
-    if (!confirm('ALLE data wissen?')) return
-    if (!confirm('Weet je het zeker?')) return
+    if (!confirm('ALLE data wissen?') || !confirm('Weet je het zeker?')) return
     await supabase.from('exercises').delete().eq('user_id', userId)
     await supabase.from('trainings').delete().eq('user_id', userId)
     await supabase.from('season_blocks').delete().eq('user_id', userId)
-    setExercises([])
-    setTrainings([])
-    setSeasonBlocks([])
+    setExercises([]); setTrainings([]); setSeasonBlocks([])
     alert('Alle data gewist')
   }
 
   return (
-    <div className="p-4">
+    <div className="p-4 max-w-2xl mx-auto">
       <div className="mb-6">
-        <h3 className="font-bold text-gray-700 mb-3">📤 Exporteren</h3>
-        <div className="flex flex-col gap-2">
-          <button onClick={exportJSON} className="btn btn-primary w-full py-3 rounded-xl">💾 Export alles als JSON</button>
-        </div>
+        <h2 className="text-2xl font-extrabold text-gray-900">Delen & Export</h2>
+        <p className="text-gray-400 text-sm mt-1">Exporteer, importeer en print trainingen</p>
+      </div>
+
+      <div className="card mb-4">
+        <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><span className="text-blue-600">📤</span> Exporteren</h3>
+        <button onClick={exportJSON} className="btn btn-primary w-full">💾 Export alles als JSON</button>
       </div>
 
       {trainings.length > 0 && (
-        <div className="mb-6">
-          <h3 className="font-bold text-gray-700 mb-3">📄 Training printen/PDF</h3>
+        <div className="card mb-4">
+          <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><span className="text-blue-600">🖨️</span> Training printen</h3>
           {trainings.map(t => (
-            <div key={t.id} onClick={() => exportTrainingPDF(t)} className="bg-white rounded-xl shadow p-3 mb-2 border-l-4 border-lsvv cursor-pointer active:scale-[0.98] transition-transform">
-              <div className="font-bold text-sm">{t.thema || 'Training'}</div>
-              <div className="text-xs text-gray-500">{t.datum} • {t.team}</div>
+            <div key={t.id} onClick={() => printTraining(t)} className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors mb-1">
+              <div>
+                <div className="font-semibold text-sm text-gray-900">{t.thema || 'Training'}</div>
+                <div className="text-xs text-gray-400">{t.datum} • {t.team}</div>
+              </div>
+              <span className="text-blue-600 text-lg">→</span>
             </div>
           ))}
         </div>
       )}
 
-      <div className="mb-6">
-        <h3 className="font-bold text-gray-700 mb-3">📥 Importeren</h3>
-        <label className="btn btn-secondary w-full py-3 rounded-xl cursor-pointer text-center block">
+      <div className="card mb-4">
+        <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><span className="text-blue-600">📥</span> Importeren</h3>
+        <label className="btn btn-outline w-full cursor-pointer text-center block">
           📂 Importeer JSON
           <input type="file" accept=".json" onChange={importJSON} className="hidden" />
         </label>
       </div>
 
-      <div>
-        <h3 className="font-bold text-gray-700 mb-3">⚠️ Gegevens</h3>
-        <button onClick={resetData} className="btn btn-danger w-full py-3 rounded-xl">🗑️ Alle data wissen</button>
+      <div className="card border-red-200">
+        <h3 className="font-bold text-red-600 mb-3">⚠️ Gevarenzone</h3>
+        <button onClick={resetData} className="btn btn-danger w-full">🗑️ Alle data wissen</button>
       </div>
     </div>
   )

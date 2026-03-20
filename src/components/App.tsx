@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { DEFAULT_EXERCISES } from '@/lib/defaultExercises'
 import type { User } from '@supabase/supabase-js'
-import type { Exercise, Training, TrainingExercise, SeasonBlock } from '@/lib/types'
+import type { Exercise, Training, SeasonBlock } from '@/lib/types'
 import PlannerTab from './tabs/PlannerTab'
 import DatabaseTab from './tabs/DatabaseTab'
 import FieldTab from './tabs/FieldTab'
@@ -24,18 +24,14 @@ export default function App({ user }: { user: User }) {
   const [trainings, setTrainings] = useState<Training[]>([])
   const [seasonBlocks, setSeasonBlocks] = useState<SeasonBlock[]>([])
   const [loading, setLoading] = useState(true)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const displayName = user.user_metadata?.display_name || user.email?.split('@')[0] || 'Trainer'
 
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      // Load exercises
-      const { data: exData } = await supabase
-        .from('exercises')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('cat', { ascending: true })
-
-      // If no exercises, seed defaults
+      const { data: exData } = await supabase.from('exercises').select('*').eq('user_id', user.id).order('cat')
       if (!exData || exData.length === 0) {
         const defaults = DEFAULT_EXERCISES.map(ex => ({ ...ex, user_id: user.id, is_default: true }))
         const { data: seeded } = await supabase.from('exercises').insert(defaults).select()
@@ -43,21 +39,9 @@ export default function App({ user }: { user: User }) {
       } else {
         setExercises(exData)
       }
-
-      // Load trainings
-      const { data: trData } = await supabase
-        .from('trainings')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('datum', { ascending: false })
+      const { data: trData } = await supabase.from('trainings').select('*').eq('user_id', user.id).order('datum', { ascending: false })
       setTrainings(trData || [])
-
-      // Load season blocks
-      const { data: sbData } = await supabase
-        .from('season_blocks')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('start_week', { ascending: true })
+      const { data: sbData } = await supabase.from('season_blocks').select('*').eq('user_id', user.id).order('start_week')
       setSeasonBlocks(sbData || [])
     } catch (err) {
       console.error('Error loading data:', err)
@@ -68,86 +52,73 @@ export default function App({ user }: { user: User }) {
 
   useEffect(() => { loadData() }, [loadData])
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-  }
+  const handleLogout = async () => { await supabase.auth.signOut() }
 
   if (loading) return (
-    <div className="h-screen flex items-center justify-center">
+    <div className="h-screen flex items-center justify-center bg-gradient-to-b from-blue-50 to-white">
       <div className="text-center">
-        <div className="text-4xl mb-4 animate-bounce">⚽</div>
-        <div className="text-gray-500">Trainingen laden...</div>
+        <div className="text-5xl mb-4 animate-bounce">⚽</div>
+        <div className="text-gray-400 font-medium">Trainingen laden...</div>
       </div>
     </div>
   )
 
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-screen flex flex-col bg-gray-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-lsvv to-lsvv-dark text-white px-4 py-3 flex items-center gap-3 z-50">
-        <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">⚽</div>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold tracking-wide">LSVV Trainingsplanner</h1>
-          <div className="text-xs opacity-80 truncate">{user.email}</div>
+      <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between z-50">
+        <div className="flex items-center gap-3">
+          <div className="text-blue-600 text-2xl">⚽</div>
+          <div>
+            <h1 className="text-lg font-extrabold text-gray-900">Trainingsplanner</h1>
+          </div>
         </div>
-        <button onClick={handleLogout} className="text-xs bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30 transition-all">
-          Uitloggen
-        </button>
+        <div className="relative">
+          <button onClick={() => setMenuOpen(!menuOpen)} className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-gray-100 transition-all">
+            <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-bold">
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          {menuOpen && (
+            <div className="absolute right-0 top-full mt-2 bg-white rounded-2xl shadow-lg border border-gray-100 py-2 w-48 z-50">
+              <div className="px-4 py-2 border-b border-gray-100">
+                <div className="font-bold text-sm text-gray-900">{displayName}</div>
+                <div className="text-xs text-gray-400 truncate">{user.email}</div>
+              </div>
+              <button onClick={handleLogout} className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-all">
+                Uitloggen
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
       {/* Tabs */}
-      <nav className="flex bg-white border-b-2 border-gray-200 overflow-x-auto">
-        {TABS.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 min-w-0 py-2.5 px-1 flex flex-col items-center gap-0.5 text-[0.65rem] font-semibold transition-all relative
-              ${activeTab === tab.id ? 'text-lsvv' : 'text-gray-400'}`}
-          >
-            <span className="text-xl">{tab.icon}</span>
-            {tab.label}
-            {activeTab === tab.id && <span className="absolute bottom-[-2px] left-[10%] right-[10%] h-[3px] bg-lsvv rounded-t" />}
-          </button>
-        ))}
+      <nav className="bg-white border-b border-gray-200 overflow-x-auto">
+        <div className="flex">
+          {TABS.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => { setActiveTab(tab.id); setMenuOpen(false) }}
+              className={`flex-1 min-w-0 py-3 px-2 flex flex-col items-center gap-0.5 text-xs font-semibold transition-all relative
+                ${activeTab === tab.id ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'}`}
+            >
+              <span className="text-lg">{tab.icon}</span>
+              {tab.label}
+              {activeTab === tab.id && <span className="absolute bottom-0 left-[15%] right-[15%] h-[3px] bg-blue-600 rounded-t-full" />}
+            </button>
+          ))}
+        </div>
       </nav>
 
       {/* Content */}
-      <main className="flex-1 overflow-y-auto pb-4">
-        {activeTab === 'planner' && (
-          <PlannerTab
-            exercises={exercises}
-            trainings={trainings}
-            setTrainings={setTrainings}
-            userId={user.id}
-          />
-        )}
-        {activeTab === 'database' && (
-          <DatabaseTab
-            exercises={exercises}
-            setExercises={setExercises}
-            userId={user.id}
-          />
-        )}
+      <main className="flex-1 overflow-y-auto" onClick={() => setMenuOpen(false)}>
+        {activeTab === 'planner' && <PlannerTab exercises={exercises} trainings={trainings} setTrainings={setTrainings} userId={user.id} />}
+        {activeTab === 'database' && <DatabaseTab exercises={exercises} setExercises={setExercises} userId={user.id} />}
         {activeTab === 'field' && <FieldTab exercises={exercises} />}
-        {activeTab === 'season' && (
-          <SeasonTab
-            trainings={trainings}
-            seasonBlocks={seasonBlocks}
-            setSeasonBlocks={setSeasonBlocks}
-            userId={user.id}
-          />
-        )}
-        {activeTab === 'export' && (
-          <ExportTab
-            exercises={exercises}
-            trainings={trainings}
-            seasonBlocks={seasonBlocks}
-            setExercises={setExercises}
-            setTrainings={setTrainings}
-            setSeasonBlocks={setSeasonBlocks}
-            userId={user.id}
-          />
-        )}
+        {activeTab === 'season' && <SeasonTab trainings={trainings} seasonBlocks={seasonBlocks} setSeasonBlocks={setSeasonBlocks} userId={user.id} />}
+        {activeTab === 'export' && <ExportTab exercises={exercises} trainings={trainings} seasonBlocks={seasonBlocks} setExercises={setExercises} setTrainings={setTrainings} setSeasonBlocks={setSeasonBlocks} userId={user.id} />}
       </main>
     </div>
   )
