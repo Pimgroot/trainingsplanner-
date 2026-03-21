@@ -7,6 +7,18 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   themeColor: '#2e7d32',
   viewport: 'width=device-width, initial-scale=1, user-scalable=no',
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/icon-192.png',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'LSVV Training',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

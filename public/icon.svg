@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#2e7d32"/>
+  <circle cx="256" cy="220" r="130" fill="#fff"/>
+  <polygon points="256,90 278,122 256,140 234,122" fill="#1b5e20"/>
+  <polygon points="256,350 278,318 256,300 234,318" fill="#1b5e20"/>
+  <polygon points="126,220 158,198 158,242" fill="#1b5e20"/>
+  <polygon points="386,220 354,198 354,242" fill="#1b5e20"/>
+  <circle cx="256" cy="220" r="32" fill="#1b5e20"/>
+  <rect x="168" y="120" width="36" height="30" rx="4" fill="#1b5e20" transform="rotate(-30 186 135)"/>
+  <rect x="308" y="120" width="36" height="30" rx="4" fill="#1b5e20" transform="rotate(30 326 135)"/>
+  <rect x="168" y="280" width="36" height="30" rx="4" fill="#1b5e20" transform="rotate(30 186 295)"/>
+  <rect x="308" y="280" width="36" height="30" rx="4" fill="#1b5e20" transform="rotate(-30 326 295)"/>
+  <text x="256" y="430" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="56" fill="#fff">LSVV</text>
+</svg>
